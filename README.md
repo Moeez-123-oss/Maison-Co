@@ -31,7 +31,7 @@ Premium accessories storefront foundation for jewellery, handbags and everyday a
 4. Start API with `npm run dev:api` and storefront with `npm run dev:web`.
 5. Provision admin using `npm run admin:create -w @maison/api` after setting ADMIN_EMAIL and a unique ADMIN_PASSWORD (14+ characters) in `.env`.
 
-Full instructions: [docs/SETUP.md](docs/SETUP.md).
+Full instructions: [docs/SETUP.md](docs/SETUP.md). Go-live requirements: [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
 
 ## Current payment model
 Cash on delivery only. Orders are created as unpaid; staff must confirm and reconcile collection. No card data is collected and no online payment provider is integrated.

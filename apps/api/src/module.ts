@@ -1,4 +1,4 @@
-import {Module,Controller,Get,Post,Body,Param,Query,Patch,Delete,NotFoundException,UnauthorizedException,ForbiddenException,BadRequestException,Req,Res} from '@nestjs/common';
+import {Module,Controller,Get,Post,Body,Param,Query,Patch,Delete,NotFoundException,UnauthorizedException,ForbiddenException,BadRequestException,ServiceUnavailableException,Req,Res} from '@nestjs/common';
 import {ConfigModule,ConfigService} from '@nestjs/config';
 import {MongooseModule,InjectModel,InjectConnection,Prop,Schema,SchemaFactory} from '@nestjs/mongoose';
 import {Model,HydratedDocument,Connection} from 'mongoose';
@@ -34,7 +34,7 @@ function token(req:any,jwt:JwtService){const h=req.headers.authorization||'';con
 function admin(req:any,jwt:JwtService){const u=token(req,jwt);if(u.role!=='admin')throw new ForbiddenException('Administrator access required');return u;}
 @Controller('contact') class ContactController { constructor(@InjectModel(ContactMessage.name) private messages:Model<any>,private jwt:JwtService){} @Get('admin/all') async list(@Req() req:any){admin(req,this.jwt);return this.messages.find().sort({createdAt:-1}).limit(500).lean();} @Post() async create(@Body() dto:ContactDto){const m=await this.messages.create({...dto,email:dto.email.toLowerCase().trim()});return {success:true,id:m.id};} }
 @Controller('newsletter') class NewsletterController { constructor(@InjectModel(NewsletterSubscriber.name) private subscribers:Model<any>){} @Post() async subscribe(@Body() dto:NewsletterDto){const email=dto.email.toLowerCase().trim();await this.subscribers.updateOne({email},{$set:{active:true},$setOnInsert:{email}},{upsert:true});return {success:true,message:'Subscription saved'};} }
-@Controller('health') class HealthController { constructor(@InjectConnection() private connection:Connection){} @Get() health(){return {status:'ok',service:'maison-api',at:new Date().toISOString()};} @Get('ready') ready(){if(this.connection.readyState!==1)throw new BadRequestException('Database is not ready');return {status:'ready',database:'connected'};} }
+@Controller('health') class HealthController { constructor(@InjectConnection() private connection:Connection){} @Get() health(){return {status:'ok',service:'maison-api',at:new Date().toISOString()};} @Get('ready') ready(){if(this.connection.readyState!==1)throw new ServiceUnavailableException('Database is not ready');return {status:'ready',database:'connected'};} }
 @Controller('auth') class AuthController {
  constructor(@InjectModel(User.name) private users:Model<UserDoc>,private jwt:JwtService){}
  @Post('register') async register(@Body() dto:RegisterDto,@Res({passthrough:true}) res:Response){const email=dto.email.toLowerCase().trim();if(await this.users.exists({email}))throw new BadRequestException('Email already registered');const user=await this.users.create({name:dto.name.trim(),email,passwordHash:await bcrypt.hash(dto.password,12)});return this.issue(user,res);}

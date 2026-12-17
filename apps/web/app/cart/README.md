@@ -1,0 +1,1 @@
+Cart page is client-side and persists cart lines in localStorage. Checkout sends product IDs and quantities; the API recalculates prices from MongoDB.\n

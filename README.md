@@ -1,20 +1,40 @@
-# Maison & Co.
+# Maison & Co. — E-commerce Monorepo
 
-Premium fashion, artificial jewellery, handbags and accessories e-commerce project.
+Premium accessories storefront foundation for jewellery, handbags and everyday accessories, built with Next.js, NestJS and MongoDB.
 
-## Project source
-The initial source package is being prepared for repository upload. This repository currently contains the project README only; the complete source tree has **not** yet been uploaded.
+## Repository structure
+- `apps/web` — Next.js App Router storefront
+- `apps/api` — NestJS REST API, Mongoose models and admin provisioning script
+- `docs` — setup, admin and payment/deployment notes
+- `.github/workflows/ci.yml` — API and storefront build pipeline
 
-## Planned stack
-- Next.js + TypeScript storefront
-- NestJS REST API
-- MongoDB / Mongoose
-- Tailwind CSS
-- Docker Compose
-- GitHub Actions
+## Implemented functionality
+- Responsive editorial storefront and product catalogue
+- Product category navigation, search, price sorting and product detail pages
+- Customer registration and login with bcrypt password hashing
+- Browser-persisted cart and wishlist
+- Checkout with server-side price calculation, Pakistan delivery fee rule and cash-on-delivery order creation
+- MongoDB transaction-based inventory reservation and stock restoration on eligible order cancellation
+- Customer order history
+- Admin product create/archive and order fulfillment status management
+- Role-protected admin endpoints, DTO validation, JWT expiry, API rate limiting, Helmet and restricted CORS
+- Development-only Swagger docs
+- Privacy, terms and shipping/returns draft pages
+- Docker Compose MongoDB replica set for local transactional testing
 
-## Local development
-The complete project package will include setup instructions and an environment template. Do not add real credentials or customer data to Git.
+## Quick start
+1. Copy `.env.example` to `.env`; configure a random JWT secret of at least 32 characters.
+2. Run `docker compose up -d` and wait for MongoDB replica-set initialization.
+3. Run `npm install` from the repository root.
+4. Start API with `npm run dev:api` and storefront with `npm run dev:web`.
+5. Provision admin using `npm run admin:create -w @maison/api` after setting ADMIN_EMAIL and a unique ADMIN_PASSWORD (14+ characters) in `.env`.
 
-## Production status
-This project is not yet verified as production-ready. Payment processing, secure session hardening, full cart workflows, inventory-safe checkout, shipping, refunds, automated end-to-end tests and deployment verification must be completed before a public store launch.
+Full instructions: [docs/SETUP.md](docs/SETUP.md).
+
+## Current payment model
+Cash on delivery only. Orders are created as unpaid; staff must confirm and reconcile collection. No card data is collected and no online payment provider is integrated.
+
+## Production launch status
+**Not yet certified or verified as production-ready.** A successful CI build, managed MongoDB replica-set deployment, real-domain smoke tests, monitoring/backups, security review and owner-provided operational settings are required. Online payments require a selected Pakistan-supported provider and merchant credentials. Transactional email, account recovery/secure cookie sessions, finalized legal/commercial policies, returns workflow and external courier integration are also launch dependencies. The legal pages in this repository are drafts and must be reviewed and completed by the business owner.
+
+Do not use real customer data or accept public orders until these release gates are complete.

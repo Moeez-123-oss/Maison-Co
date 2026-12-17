@@ -19,7 +19,7 @@ class RegisterDto { @IsString() @MaxLength(100) name:string; @IsEmail() email:st
 class LoginDto { @IsEmail() email:string; @IsString() @MinLength(1) password:string; }
 class ProductDto { @IsString() @MaxLength(160) name:string; @IsString() @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) slug:string; @IsString() @MaxLength(5000) description:string; @Type(()=>Number) @IsNumber() @Min(0) price:number; @IsString() category:string; @IsOptional() @IsArray() @IsString({each:true}) images?:string[]; @IsOptional() @Type(()=>Number) @IsInt() @Min(0) stock?:number; @IsOptional() @IsBoolean() featured?:boolean; }
 class OrderLineDto { @IsMongoId() productId:string; @Type(()=>Number) @IsInt() @Min(1) quantity:number; }
-class AddressDto { @IsString() @MaxLength(100) name:string; @IsString() @Matches(/^[+0-9 ()-]{7,20}$/) phone:string; @IsString() @MaxLength(300) address:string; @IsString() @MaxLength(80) city:string; }
+class AddressDto { @IsString() @MaxLength(100) name:string; @IsString() @MaxLength(80) country:string; @IsString() @Matches(/^[+0-9 ()-]{7,20}$/) phone:string; @IsString() @MaxLength(300) address:string; @IsString() @MaxLength(80) city:string; }
 class CheckoutDto { @IsArray() @ArrayMinSize(1) @ValidateNested({each:true}) @Type(()=>OrderLineDto) items:OrderLineDto[]; @ValidateNested() @Type(()=>AddressDto) shippingAddress:AddressDto; }
 class StatusDto { @IsString() status:'confirmed'|'processing'|'shipped'|'delivered'|'cancelled'; }
 function token(req:any,jwt:JwtService){const h=req.headers.authorization||'';if(!h.startsWith('Bearer '))throw new UnauthorizedException('Sign in required');try{return jwt.verify(h.slice(7));}catch{throw new UnauthorizedException('Session expired. Sign in again.');}}

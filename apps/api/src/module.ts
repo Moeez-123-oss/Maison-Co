@@ -1,4 +1,4 @@
-import {Module,Controller,Get,Post,Body,Param,Query,Patch,Delete,NotFoundException,UnauthorizedException,ForbiddenException,BadRequestException,Req,Inject} from '@nestjs/common';
+import {Module,Controller,Get,Post,Body,Param,Query,Patch,Delete,NotFoundException,UnauthorizedException,ForbiddenException,BadRequestException,Req,Res} from '@nestjs/common';
 import {ConfigModule,ConfigService} from '@nestjs/config';
 import {MongooseModule,InjectModel,InjectConnection,Prop,Schema,SchemaFactory} from '@nestjs/mongoose';
 import {Model,HydratedDocument,Connection} from 'mongoose';
@@ -6,6 +6,7 @@ import {JwtModule,JwtService} from '@nestjs/jwt';
 import {ThrottlerModule,ThrottlerGuard} from '@nestjs/throttler';
 import {APP_GUARD} from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
+import {Response} from 'express';
 import {IsEmail,IsString,MinLength,IsNumber,Min,IsOptional,IsArray,IsBoolean,IsInt,ArrayMinSize,ValidateNested,MaxLength,Matches,IsMongoId} from 'class-validator';
 import {Type} from 'class-transformer';
 
@@ -22,14 +23,15 @@ class OrderLineDto { @IsMongoId() productId:string; @Type(()=>Number) @IsInt() @
 class AddressDto { @IsString() @MaxLength(100) name:string; @IsString() @MaxLength(80) country:string; @IsString() @Matches(/^[+0-9 ()-]{7,20}$/) phone:string; @IsString() @MaxLength(300) address:string; @IsString() @MaxLength(80) city:string; }
 class CheckoutDto { @IsArray() @ArrayMinSize(1) @ValidateNested({each:true}) @Type(()=>OrderLineDto) items:OrderLineDto[]; @ValidateNested() @Type(()=>AddressDto) shippingAddress:AddressDto; }
 class StatusDto { @IsString() status:'confirmed'|'processing'|'shipped'|'delivered'|'cancelled'; }
-function token(req:any,jwt:JwtService){const h=req.headers.authorization||'';if(!h.startsWith('Bearer '))throw new UnauthorizedException('Sign in required');try{return jwt.verify(h.slice(7));}catch{throw new UnauthorizedException('Session expired. Sign in again.');}}
+function token(req:any,jwt:JwtService){const h=req.headers.authorization||'';const value=req.cookies?.maison_session||(h.startsWith('Bearer ')?h.slice(7):'');if(!value)throw new UnauthorizedException('Sign in required');try{return jwt.verify(value);}catch{throw new UnauthorizedException('Session expired. Sign in again.');}}
 function admin(req:any,jwt:JwtService){const u=token(req,jwt);if(u.role!=='admin')throw new ForbiddenException('Administrator access required');return u;}
 @Controller('health') class HealthController {@Get() health(){return {status:'ok',service:'maison-api',at:new Date().toISOString()};}}
 @Controller('auth') class AuthController {
  constructor(@InjectModel(User.name) private users:Model<UserDoc>,private jwt:JwtService){}
- @Post('register') async register(@Body() dto:RegisterDto){const email=dto.email.toLowerCase().trim();if(await this.users.exists({email}))throw new BadRequestException('Email already registered');const user=await this.users.create({name:dto.name.trim(),email,passwordHash:await bcrypt.hash(dto.password,12)});return this.issue(user);}
- @Post('login') async login(@Body() dto:LoginDto){const user=await this.users.findOne({email:dto.email.toLowerCase().trim()}).select('+passwordHash');if(!user||!await bcrypt.compare(dto.password,user.passwordHash))throw new UnauthorizedException('Invalid email or password');return this.issue(user);}
- private issue(u:UserDoc){return {accessToken:this.jwt.sign({sub:u.id,email:u.email,role:u.role}),user:{id:u.id,name:u.name,email:u.email,role:u.role}};}
+ @Post('register') async register(@Body() dto:RegisterDto,@Res({passthrough:true}) res:Response){const email=dto.email.toLowerCase().trim();if(await this.users.exists({email}))throw new BadRequestException('Email already registered');const user=await this.users.create({name:dto.name.trim(),email,passwordHash:await bcrypt.hash(dto.password,12)});return this.issue(user,res);}
+ @Post('login') async login(@Body() dto:LoginDto,@Res({passthrough:true}) res:Response){const user=await this.users.findOne({email:dto.email.toLowerCase().trim()}).select('+passwordHash');if(!user||!await bcrypt.compare(dto.password,user.passwordHash))throw new UnauthorizedException('Invalid email or password');return this.issue(user,res);}
+ @Post('logout') logout(@Res({passthrough:true}) res:Response){res.clearCookie('maison_session',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/api'});return {success:true};}
+ private issue(u:UserDoc,res:Response){const accessToken=this.jwt.sign({sub:u.id,email:u.email,role:u.role});res.cookie('maison_session',accessToken,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:15*60*1000,path:'/api'});return {user:{id:u.id,name:u.name,email:u.email,role:u.role}};}
 }
 @Controller('products') class ProductsController {
  constructor(@InjectModel(Product.name) private products:Model<ProductDoc>,private jwt:JwtService){}

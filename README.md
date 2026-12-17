@@ -11,11 +11,13 @@ Premium accessories storefront foundation for jewellery, handbags and everyday a
 ## Implemented functionality
 - Responsive editorial storefront and product catalogue
 - Product category navigation, search, price sorting and product detail pages
-- Customer registration and login with bcrypt password hashing
+- About, contact enquiry and newsletter signup pages with database persistence
+- Customer registration and login with bcrypt password hashing and HttpOnly session cookies
 - Browser-persisted cart and wishlist
 - Checkout with server-side price calculation, Pakistan delivery fee rule and cash-on-delivery order creation
 - MongoDB transaction-based inventory reservation and stock restoration on eligible order cancellation
 - Customer order history
+- Admin contact enquiry inbox and COD payment reconciliation
 - Admin product create/archive and order fulfillment status management
 - Role-protected admin endpoints, DTO validation, JWT expiry, API rate limiting, Helmet and restricted CORS
 - Development-only Swagger docs

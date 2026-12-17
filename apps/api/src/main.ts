@@ -18,6 +18,6 @@ async function bootstrap(){
  app.enableShutdownHooks();
  const config=new DocumentBuilder().setTitle('Maison & Co. Commerce API').setDescription('Storefront, customer, catalogue and order API').setVersion('1.0.0').addBearerAuth().build();
  if(!production)SwaggerModule.setup('docs',app,SwaggerModule.createDocument(app,config));
- await app.listen(Number(process.env.API_PORT)||4000,'0.0.0.0');
+ await app.listen(Number(process.env.PORT||process.env.API_PORT)||4000,'0.0.0.0');
 }
 bootstrap().catch(error=>{process.stderr.write(String(error?.stack||error)+'\\n');process.exit(1);});

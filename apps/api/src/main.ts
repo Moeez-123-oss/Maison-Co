@@ -3,6 +3,7 @@ import {ValidationPipe} from '@nestjs/common';
 import {NestFactory} from '@nestjs/core';
 import {SwaggerModule,DocumentBuilder} from '@nestjs/swagger';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import {AppModule} from './module';
 async function bootstrap(){
  const app=await NestFactory.create(AppModule,{bodyParser:true});
@@ -13,6 +14,8 @@ async function bootstrap(){
  if(production&&(secret.length<32||!mongo||origins.length===0))throw new Error('Production requires JWT_SECRET (32+ chars), MONGODB_URI and WEB_ORIGIN.');
  app.setGlobalPrefix('api');
  app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
+ app.use(cookieParser());
+ app.use((req:any,res:any,next:any)=>{const origin=req.headers.origin;if(origin&&origins.length&&!origins.includes(origin))return res.status(403).json({statusCode:403,message:'Origin not allowed'});next();});
  app.enableCors({origin:origins.length?origins:false,credentials:true,methods:['GET','POST','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','Authorization']});
  app.useGlobalPipes(new ValidationPipe({whitelist:true,forbidNonWhitelisted:true,transform:true,transformOptions:{enableImplicitConversion:true}}));
  app.enableShutdownHooks();

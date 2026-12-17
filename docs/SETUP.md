@@ -20,6 +20,8 @@ Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in the root .env file. Use a uniq
 The script creates or promotes that exact email to admin and hashes the password with bcrypt. Do not expose this script through an HTTP route. Remove the provisioning credentials from .env after use and rotate the administrator password.
 
 ## Production deployment
+
+A Render blueprint is provided in `render.yaml` for separate API and storefront services. Connect the repository in Render and review the service plans before deploying. Provision a managed MongoDB Atlas replica set separately; do not use the local Docker database for production. Configure `WEB_ORIGIN` as the exact HTTPS storefront origin and `NEXT_PUBLIC_API_URL` as the API origin ending in `/api`. Add custom domains under the same registrable domain (for example, `shop.example.com` and `api.example.com`) so the SameSite session cookie works across the services.
 - Use MongoDB Atlas or a managed replica set; transactions require replica-set support.
 - Deploy the web app and API as separate services.
 - Configure MONGODB_URI, JWT_SECRET (32+ random characters), WEB_ORIGIN (exact HTTPS storefront origin), API_PORT and NEXT_PUBLIC_API_URL in the respective secret/config stores. Use related custom domains for the web and API services (for example, shop.example.com and api.example.com) so browser cookie policy permits authenticated requests.

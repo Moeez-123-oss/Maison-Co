@@ -1,7 +1,7 @@
 name: CI
 on: [push, pull_request]
 jobs:
-  api-build:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -10,3 +10,4 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run build -w @maison/api
+      - run: npm run build -w @maison/web

@@ -1,7 +1,7 @@
 # Local development and production setup
 
 ## Prerequisites
-- Node.js 20 LTS
+- Node.js 22 LTS
 - npm 10+
 - Docker Desktop
 - MongoDB replica set (local Docker Compose or managed MongoDB Atlas)
@@ -22,13 +22,13 @@ The script creates or promotes that exact email to admin and hashes the password
 ## Production deployment
 - Use MongoDB Atlas or a managed replica set; transactions require replica-set support.
 - Deploy the web app and API as separate services.
-- Configure MONGODB_URI, JWT_SECRET (32+ random characters), WEB_ORIGIN (exact HTTPS storefront origin), API_PORT and NEXT_PUBLIC_API_URL in the respective secret/config stores.
+- Configure MONGODB_URI, JWT_SECRET (32+ random characters), WEB_ORIGIN (exact HTTPS storefront origin), API_PORT and NEXT_PUBLIC_API_URL in the respective secret/config stores. Use related custom domains for the web and API services (for example, shop.example.com and api.example.com) so browser cookie policy permits authenticated requests.
 - Build web and API using Node 20. Use HTTPS, restrict database network access, enable backups and monitoring, and configure a custom domain.
 - Do not use the local Docker MongoDB volume as production storage.
 - Configure a transactional email provider and a Pakistan-supported payment provider only after obtaining merchant credentials and validating webhook support.
 
 ## Current commerce behavior
-- Customer registration and sign-in; role assignment is server-controlled.
+- Customer registration and sign-in using HttpOnly, Secure-in-production, SameSite cookies; role assignment is server-controlled.
 - Product catalogue and admin product management.
 - Shopping bag in browser localStorage.
 - Checkout uses server-side prices and MongoDB transaction-based stock reservation.
@@ -36,4 +36,4 @@ The script creates or promotes that exact email to admin and hashes the password
 - Admin can inspect orders and update fulfillment status.
 
 ## Release gates before accepting real customers
-Payment gateway integration and signed webhooks, email delivery, refund/cancellation stock-restoration policy, cookie-based refresh sessions and account recovery, complete privacy/terms/returns content, accessibility and cross-browser QA, load/security testing, error monitoring, production secrets, backups/restore drill, and deployment smoke tests must be completed. This repository has not been independently penetration-tested or deployed to a live merchant environment.
+Payment gateway integration and signed webhooks, transactional email delivery, cookie refresh sessions and account recovery, complete privacy/terms/returns content, accessibility and cross-browser QA, load/security testing, error monitoring, production secrets, backups/restore drill, and deployment smoke tests must be completed. This repository has not been independently penetration-tested or deployed to a live merchant environment.
